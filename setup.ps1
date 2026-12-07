@@ -236,6 +236,7 @@ http {
     default_type  application/octet-stream;
     sendfile        on;
     keepalive_timeout  65;
+    autoindex       on;
 
     include       conf.d/*.conf;
 
@@ -247,14 +248,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
                     include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
@@ -292,14 +293,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
-                    fastcgi_pass   127.0.0.1:9056;
+                    include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
@@ -337,14 +338,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
-                    fastcgi_pass   127.0.0.1:9074;
+                    include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
@@ -382,14 +383,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
-                    fastcgi_pass   127.0.0.1:9082;
+                    include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
@@ -427,14 +428,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
-                    fastcgi_pass   127.0.0.1:9083;
+                    include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
@@ -472,14 +473,14 @@ http {
         index        index.php index.html;
 
         location / {
-            # Generic Laravel projects support (e.g. /order-appsnew/public/...)
-            location ~ ^/(?<app>[^/]+)/public/ {
-                try_files `$uri `$uri/ /`$app/public/index.php?`$query_string;
+            # Dynamic multi-level Laravel projects support (e.g. /app/public/, /sic/app/public/, /a/b/c/public/)
+            location ~ ^(?<app_base>.+)/public/ {
+                try_files $uri $uri/ $app_base/public/index.php?$query_string;
 
                 location ~ \.php$ {
-                    fastcgi_pass   127.0.0.1:9084;
+                    include        default_php.conf;
                     fastcgi_index  index.php;
-                    fastcgi_param  SCRIPT_FILENAME  `$document_root`$fastcgi_script_name;
+                    fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
                     include        fastcgi_params;
                 }
             }
