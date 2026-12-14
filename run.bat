@@ -296,7 +296,7 @@ powershell -NoProfile -Command ^
     "if (-not (Test-Path $aliasDir)) { New-Item -ItemType Directory -Path $aliasDir -Force | Out-Null };" ^
     "$confPath = Join-Path $aliasDir ($env:ALIAS_DOMAIN + '.conf');" ^
     "$nginxConf = Get-Content (Join-Path $env:BASE_DIR 'bin\nginx\conf\nginx.conf') -Raw;" ^
-    "if ($nginxConf -match '(?ms)(server\s*\{\s*listen\s+8084;.*?^\s*\})') {" ^
+    "if ($nginxConf -match '(?ms)(server\s*\{\s*listen\s+8084;.*?127\.0\.0\.1:9084;.*?^\s{0,4}\})') {" ^
     "    $block = $matches[1] -replace 'listen\s+8084;', 'listen       80;' -replace 'server_name\s+localhost;', ('server_name  ' + $env:ALIAS_DOMAIN + ';') -replace '127\.0\.0\.1:9084', ('127.0.0.1:' + $env:ALIAS_PORT);" ^
     "    Set-Content -Path $confPath -Value $block -Encoding ASCII;" ^
     "} else { Write-Error 'Template server block 8084 tidak ditemukan di nginx.conf'; exit 1 };" ^
