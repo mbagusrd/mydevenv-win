@@ -162,6 +162,9 @@ foreach ($ver in $phpVersions.Keys) {
         $content = $content -replace ';extension=php_pdo_sqlite\.dll', 'extension=php_pdo_sqlite.dll'
         $content = $content -replace ';extension=php_sqlite3\.dll', 'extension=php_sqlite3.dll'
         $content = $content -replace ';date.timezone =', 'date.timezone = Asia/Jakarta'
+        $sessionDir = Join-Path $PSScriptRoot "tmp\sessions"
+        if (-not (Test-Path $sessionDir)) { New-Item -ItemType Directory -Path $sessionDir -Force | Out-Null }
+        $content = $content -replace ';session\.save_path = "/tmp"', "session.save_path = `"$sessionDir`""
         Set-Content -Path $iniFile -Value $content
         Write-Host "php.ini configured for PHP $ver" -ForegroundColor Green
     }
