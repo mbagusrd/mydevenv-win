@@ -290,19 +290,21 @@ if "%ALIAS_PORT%"=="" (
     goto :submenu_domain_alias
 )
 
+set "BASE_DIR=%~dp0"
 powershell -NoProfile -Command ^
-    "$aliasDir = Join-Path '%~dp0' 'bin\nginx\conf\aliases';" ^
+    "$aliasDir = Join-Path $env:BASE_DIR 'bin\nginx\conf\aliases';" ^
     "if (-not (Test-Path $aliasDir)) { New-Item -ItemType Directory -Path $aliasDir -Force | Out-Null };" ^
-    "$confPath = Join-Path $aliasDir ('%ALIAS_DOMAIN%.conf');" ^
-    "$nginxConf = Get-Content (Join-Path '%~dp0' 'bin\nginx\conf\nginx.conf') -Raw;" ^
-    "if ($nginxConf -match '(?s)(server\s*\{\s*listen\s+8084;.*?fastcgi_pass\s+127\.0\.0\.1:9084;.*?\}\s*\})') {" ^
-    "    $block = $matches[1] -replace 'listen\s+8084;', 'listen       80;' -replace 'server_name\s+localhost;', 'server_name  %ALIAS_DOMAIN%;' -replace '127\.0\.0\.1:9084', '127.0.0.1:%ALIAS_PORT%';" ^
+    "$confPath = Join-Path $aliasDir ($env:ALIAS_DOMAIN + '.conf');" ^
+    "$nginxConf = Get-Content (Join-Path $env:BASE_DIR 'bin\nginx\conf\nginx.conf') -Raw;" ^
+    "if ($nginxConf -match '(?ms)(server\s*\{\s*listen\s+8084;.*?^\s*\})') {" ^
+    "    $block = $matches[1] -replace 'listen\s+8084;', 'listen       80;' -replace 'server_name\s+localhost;', ('server_name  ' + $env:ALIAS_DOMAIN + ';') -replace '127\.0\.0\.1:9084', ('127.0.0.1:' + $env:ALIAS_PORT);" ^
     "    Set-Content -Path $confPath -Value $block -Encoding ASCII;" ^
     "} else { Write-Error 'Template server block 8084 tidak ditemukan di nginx.conf'; exit 1 };" ^
-    "$hosts = \"$env:SystemRoot\System32\drivers\etc\hosts\";" ^
+    "$hosts = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts';" ^
     "$content = Get-Content $hosts -ErrorAction SilentlyContinue;" ^
-    "if (-not ($content -match \"(?i)^\s*127\.0\.0\.1\s+%ALIAS_DOMAIN%(\s|$)\")) {" ^
-    "    $cmd = \"Add-Content -Path '$hosts' -Value '`r`n127.0.0.1 %ALIAS_DOMAIN%' -Encoding ASCII\";" ^
+    "$pattern = '(?i)^\s*127\.0\.0\.1\s+' + [regex]::Escape($env:ALIAS_DOMAIN) + '(\s|$)';" ^
+    "if (-not ($content -match $pattern)) {" ^
+    "    $cmd = 'Add-Content -Path ''' + $hosts + ''' -Value \"`r`n127.0.0.1 ' + $env:ALIAS_DOMAIN + '\" -Encoding ASCII';" ^
     "    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator);" ^
     "    if ($isAdmin) { Invoke-Expression $cmd } else { Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-Command',$cmd }" ^
     "}"
@@ -331,11 +333,13 @@ set "ALIAS_DOMAIN="
 set /p "ALIAS_DOMAIN=Masukkan nama domain yang ingin dihapus: "
 if "%ALIAS_DOMAIN%"=="" goto :submenu_domain_alias
 
+set "BASE_DIR=%~dp0"
 powershell -NoProfile -Command ^
-    "$confPath = Join-Path '%~dp0' ('bin\nginx\conf\aliases\%ALIAS_DOMAIN%.conf');" ^
+    "$confPath = Join-Path $env:BASE_DIR ('bin\nginx\conf\aliases\' + $env:ALIAS_DOMAIN + '.conf');" ^
     "if (Test-Path $confPath) { Remove-Item $confPath -Force };" ^
-    "$hosts = \"$env:SystemRoot\System32\drivers\etc\hosts\";" ^
-    "$cmd = \"`$c = Get-Content '$hosts' | Where-Object { `$_ -notmatch '(?i)^\s*127\.0\.0\.1\s+%ALIAS_DOMAIN%(\s|$)' }; Set-Content -Path '$hosts' -Value `$c -Encoding ASCII\";" ^
+    "$hosts = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts';" ^
+    "$pattern = '(?i)^\s*127\.0\.0\.1\s+' + [regex]::Escape($env:ALIAS_DOMAIN) + '(\s|$)';" ^
+    "$cmd = '$c = Get-Content ''' + $hosts + ''' | Where-Object { $_ -notmatch ''' + $pattern + ''' }; Set-Content -Path ''' + $hosts + ''' -Value $c -Encoding ASCII';" ^
     "$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator);" ^
     "if ($isAdmin) { Invoke-Expression $cmd } else { Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-Command',$cmd }"
 
